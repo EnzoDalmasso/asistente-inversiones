@@ -24,3 +24,17 @@ class PaginaMovimientos(BaseModel):
     por_pagina: int
     total: int
     items: list[Movimiento]
+
+class LoginEntrada(BaseModel):
+    email: str
+    password: str
+
+
+class TokenSalida(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+class ResumenAdmin(BaseModel):
+    clientes: int
+    inversiones: int
+    movimientos: int

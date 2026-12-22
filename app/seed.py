@@ -2,6 +2,11 @@ from datetime import date
 from decimal import Decimal
 
 from app.db import conectar
+from app.seguridad import hashear_password
+
+# Solo para practicar: usuarios ficticios con una contraseña de demostración.
+PASSWORD_DEMO = "demo1234"
+
 
 # (nombre, email, rol)
 USUARIOS = [
@@ -44,7 +49,7 @@ def cargar() -> None:
             fila = conn.execute(
                 "INSERT INTO usuarios (nombre, email, password_hash, rol) "
                 "VALUES (%s, %s, %s, %s) RETURNING id",
-                (nombre, email, "pendiente", rol),
+                (nombre, email, hashear_password(PASSWORD_DEMO), rol),
             ).fetchone()
             id_usuario[email] = fila["id"]
 

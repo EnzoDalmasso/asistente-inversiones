@@ -36,3 +36,19 @@ def listar_movimientos(
         {**filtros, "limite": por_pagina, "offset": (pagina - 1) * por_pagina},
     ).fetchall()
     return items, total
+
+
+def buscar_usuario_por_email(conn: psycopg.Connection, email: str) -> dict | None:
+    return conn.execute(
+        "SELECT id, password_hash, rol FROM usuarios WHERE email = %s",
+        (email,),
+    ).fetchone()
+
+
+def resumen_admin(conn: psycopg.Connection) -> dict:
+    return conn.execute(
+        "SELECT "
+        "(SELECT COUNT(*) FROM usuarios WHERE rol = 'cliente') AS clientes, "
+        "(SELECT COUNT(*) FROM inversiones) AS inversiones, "
+        "(SELECT COUNT(*) FROM movimientos) AS movimientos"
+    ).fetchone()

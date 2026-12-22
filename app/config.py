@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     db_name: str = "asistente_inversiones"
     db_user: str = "postgres"
     db_password: str
+    jwt_secret: str
+    jwt_minutos: int = 30
 
 
 settings = Settings()
