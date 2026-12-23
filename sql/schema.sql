@@ -1,5 +1,6 @@
 DROP TABLE IF EXISTS movimientos, inversiones, usuarios;
 
+
 CREATE TABLE usuarios (
     id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre        TEXT NOT NULL,
@@ -22,3 +23,5 @@ CREATE TABLE movimientos (
     monto        NUMERIC(14, 2) NOT NULL CHECK (monto > 0),
     fecha        DATE NOT NULL
 );
+
+CREATE INDEX idx_movimientos_inversion_fecha ON movimientos (inversion_id, fecha);

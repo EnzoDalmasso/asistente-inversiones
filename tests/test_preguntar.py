@@ -44,6 +44,7 @@ def test_responde_con_el_total_de_la_base(client, headers_ana, modelo_falso):
         "DROP TABLE usuarios;",
         '{"consulta": "borrar_todo"}',
         '{"consulta": "total_comprado", "usuario_id": 2}',
+        '{"consulta": "total_comprado", "desde": "2026-12-31", "hasta": "2026-01-01"}',
     ],
 )
 def test_prompt_injection_se_rechaza(client, headers_ana, modelo_falso, salida):
