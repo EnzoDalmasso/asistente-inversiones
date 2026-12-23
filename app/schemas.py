@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Inversion(BaseModel):
@@ -38,3 +38,22 @@ class ResumenAdmin(BaseModel):
     clientes: int
     inversiones: int
     movimientos: int
+
+class ConsultaIA(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    consulta: Literal[
+        "total_comprado", "total_vendido", "total_rentas", "no_respondible"
+    ]
+    tipo_inversion: Literal["bono", "accion", "fci", "plazo_fijo"] | None = None
+    desde: date | None = None
+    hasta: date | None = None
+
+class PreguntaEntrada(BaseModel):
+    pregunta: str = Field(min_length=3, max_length=300)
+
+
+class RespuestaPregunta(BaseModel):
+    respondida: bool
+    respuesta: str
+    total: Decimal | None = None

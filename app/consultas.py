@@ -1,5 +1,9 @@
-import psycopg
 from datetime import date
+from decimal import Decimal
+
+import psycopg
+
+from app.schemas import ConsultaIA
 
 
 def listar_inversiones(conn: psycopg.Connection, usuario_id: int) -> list[dict]:
@@ -52,3 +56,31 @@ def resumen_admin(conn: psycopg.Connection) -> dict:
         "(SELECT COUNT(*) FROM inversiones) AS inversiones, "
         "(SELECT COUNT(*) FROM movimientos) AS movimientos"
     ).fetchone()
+
+MOVIMIENTO_POR_CONSULTA = {
+    "total_comprado": "compra",
+    "total_vendido": "venta",
+    "total_rentas": "renta",
+}
+
+
+def calcular_total(
+    conn: psycopg.Connection, usuario_id: int, consulta: ConsultaIA
+) -> Decimal:
+    return conn.execute(
+        "SELECT COALESCE(SUM(m.monto), 0) AS total "
+        "FROM movimientos m "
+        "JOIN inversiones i ON i.id = m.inversion_id "
+        "WHERE i.usuario_id = %(usuario_id)s "
+        "AND m.tipo = %(movimiento)s "
+        "AND (%(tipo_inversion)s::text IS NULL OR i.tipo = %(tipo_inversion)s) "
+        "AND (%(desde)s::date IS NULL OR m.fecha >= %(desde)s) "
+        "AND (%(hasta)s::date IS NULL OR m.fecha <= %(hasta)s)",
+        {
+            "usuario_id": usuario_id,
+            "movimiento": MOVIMIENTO_POR_CONSULTA[consulta.consulta],
+            "tipo_inversion": consulta.tipo_inversion,
+            "desde": consulta.desde,
+            "hasta": consulta.hasta,
+        },
+    ).fetchone()["total"]

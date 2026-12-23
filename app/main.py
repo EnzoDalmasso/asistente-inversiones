@@ -5,17 +5,22 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 
 from app.consultas import (
     buscar_usuario_por_email,
+    calcular_total,
     listar_inversiones,
     listar_movimientos,
     resumen_admin,
 )
 from app.db import conectar
 from app.dependencias import solo_admin, usuario_actual
+from app.modelo import ModeloError, elegir_consulta
+from app.redaccion import redactar
 from app.schemas import (
     Inversion,
     LoginEntrada,
     PaginaMovimientos,
+    PreguntaEntrada,
     ResumenAdmin,
+    RespuestaPregunta,
     TokenSalida,
 )
 from app.seguridad import crear_token, verificar_password
@@ -65,3 +70,23 @@ def movimientos(
 def resumen(_: Annotated[dict, Depends(solo_admin)]):
     with conectar() as conn:
         return resumen_admin(conn)
+
+@app.post("/preguntar", response_model=RespuestaPregunta)
+def preguntar(
+    datos: PreguntaEntrada,
+    usuario: Annotated[dict, Depends(usuario_actual)],
+):
+    try:
+        consulta = elegir_consulta(datos.pregunta)
+    except ModeloError:
+        raise HTTPException(status_code=503, detail="El asistente no está disponible")
+
+    if consulta.consulta == "no_respondible":
+        return {
+            "respondida": False,
+            "respuesta": "No puedo responder eso. Preguntame por tus compras, ventas o rentas.",
+        }
+
+    with conectar() as conn:
+        total = calcular_total(conn, usuario["id"], consulta)
+    return {"respondida": True, "respuesta": redactar(consulta, total), "total": total}

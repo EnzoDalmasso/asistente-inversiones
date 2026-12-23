@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     db_password: str
     jwt_secret: str
     jwt_minutos: int = 30
-
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_modelo: str = "qwen2.5:7b"
+    ollama_timeout: float = 60
 
 settings = Settings()
